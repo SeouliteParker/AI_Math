@@ -409,40 +409,134 @@ $$
 
 **코드:** [순전파 32–72행](notebooks/backprop_derivation.ipynb#L32-L72) · [BCE 90–120행](notebooks/backprop_derivation.ipynb#L90-L120) · [수식 유도 207–297행](notebooks/backprop_derivation.ipynb#L207-L297)
 
-~~~text
-x  = [1,0]
-W1 = [[0.1,0.2],[0.3,0.4]]
-b1 = [0,0]
-W2 = [0.5,0.6]
-b2 = 0
-y  = 1
+#### 초기 설정값과 Shape
+
+| 기호 | 의미 | 설정값 | NumPy Shape |
+|---|---|---|---|
+| x | 입력 벡터 | [1, 0] | (2,) |
+| W1 | 1차 가중치 행렬 | [[0.1, 0.2], [0.3, 0.4]] | (2, 2) |
+| b1 | 1차 편향 벡터 | [0, 0] | (2,) |
+| W2 | 2차 가중치 벡터 | [0.5, 0.6] | (2,) |
+| b2 | 2차 편향 | 0 | () |
+| y | 실제 정답 | 1 | () |
+
+입력 노드 2개 → 은닉 노드 2개 → 출력 노드 1개이며 두 층 모두 Sigmoid를 사용합니다. 입력값은 고정하고 가중치와 편향은 최적화 단계에서 수정합니다. 행렬과 벡터는 숫자의 배열 구조이며, 가중치·편향은 숫자의 역할입니다.
+
+#### 순전파와 역전파 통합 흐름도
+
+~~~mermaid
+flowchart LR
+  subgraph F["순전파 ↓ · 함수값 계산"]
+    direction TB
+    F0["초기 설정 x, W1, b1, W2, b2, y"]
+    F1["1차 선형변환 z1 = W1x + b1"]
+    F2["1차 활성화(비선형 가공) a1 = σ(z1)"]
+    F3["2차 선형변환 z2 = W2a1 + b2"]
+    F4["2차 활성화 ŷ = σ(z2)"]
+    F5["BCE 손실 L"]
+    F0 --> F1 --> F2 --> F3 --> F4 --> F5
+  end
+  subgraph B["역전파 ↑ · 변화율 계산"]
+    direction BT
+    B0["7-1. ∂L/∂ŷ"]
+    B1["7-2. ∂L/∂z2"]
+    B2["7-4. ∂L/∂a1"]
+    B3["7-5. ∂L/∂z1"]
+    G2["7-3. ∂L/∂W2, ∂L/∂b2"]
+    G1["7-6. ∂L/∂W1, ∂L/∂b1"]
+    B0 --> B1 --> B2 --> B3 --> G1
+    B1 --> G2
+  end
+  F5 --> B0
+  G1 --> O["최적화 · 가중치와 편향 수정"]
+  G2 --> O
+  classDef target fill:#dcfce7,stroke:#15803d,color:#14532d
+  class G1,G2 target
 ~~~
 
-입력 노드 2개 → 은닉 노드 2개 → 출력 노드 1개이며 두 층 모두 Sigmoid를 사용합니다.
+순전파는 현재 매개변수로 예측값을 계산합니다. 역전파는 기존 계산을 반대 순서로 미분하여 기울기를 구합니다. 두 편향과 두 가중치의 기울기가 최적화에 전달되며, 역전파 자체는 매개변수를 변경하지 않습니다.
 
-**수학적 원리:**
-
-$$
-\sigma(z)=\frac1{1+e^{-z}},\qquad \sigma'(z)=\sigma(z)(1-\sigma(z))
-$$
+#### 1차 선형변환
 
 $$
-L=-[y\log\hat y+(1-y)\log(1-\hat y)]
+z_1=W_1x+b_1
+=\begin{bmatrix}0.1&0.2\\0.3&0.4\end{bmatrix}
+\begin{bmatrix}1\\0\end{bmatrix}
++\begin{bmatrix}0\\0\end{bmatrix}
 $$
 
-**순전파 손계산:**
+$$
+=\begin{bmatrix}0.1\times1+0.2\times0+0\\0.3\times1+0.4\times0+0\end{bmatrix}
+=\begin{bmatrix}0.1\\0.3\end{bmatrix}
+$$
 
-| 단계 | 수치 대입 | 결과 (반올림) |
-|---|---|---|
-| z1=W1×x+b1 | [0.1×1+0.2×0, 0.3×1+0.4×0] | [0.1000,0.3000] |
-| a1=σ(z1) | [1/(1+e^-0.1), 1/(1+e^-0.3)] | [0.5250,0.5744] |
-| z2=W2×a1+b2 | 0.5×0.524979+0.6×0.574443 | 0.6072 |
-| ŷ=σ(z2) | 1/(1+e^-0.607155) | 0.647292 |
-| L=BCE | −log(0.647292), y=1 | 0.434958 |
+가중치 행렬의 각 행과 입력 벡터를 곱하고 더한 후 해당 편향을 더합니다.
 
-고정 입력과 가중치를 사용하여 순전파·BCE를 계산하고 Notebook Markdown에 역전파 수식과 기대값을 기록했습니다.
+#### 1차 활성화(비선형 가공)
 
-역전파 6단계의 손계산은 [역전파 유도](#backprop)에 제시합니다. Notebook의 Markdown 계산 기록은 실제 수기 작성본과 구분됩니다.
+$$
+\sigma(z)=\frac{1}{1+e^{-z}},\qquad e\approx2.71828
+$$
+
+$$
+a_1=\sigma(z_1)
+=\begin{bmatrix}\frac1{1+e^{-0.1}}\\\frac1{1+e^{-0.3}}\end{bmatrix}
+\approx\begin{bmatrix}\frac1{1+0.904837}\\\frac1{1+0.740818}\end{bmatrix}
+\approx\begin{bmatrix}0.524979\\0.574443\end{bmatrix}
+$$
+
+#### 2차 선형변환
+
+$$
+z_2=W_2a_1+b_2
+\approx0.5\times0.524979+0.6\times0.574443+0
+\approx0.607155
+$$
+
+앞 단계에서 얻은 활성화값을 다음 선형변환의 입력으로 사용합니다.
+
+#### 2차 활성화(최종 예측값)
+
+$$
+\hat y=\sigma(z_2)
+\approx\frac1{1+e^{-0.607155}}
+\approx\frac1{1+0.544899}
+\approx0.647292
+$$
+
+#### BCE 손실값 계산
+
+$$
+L=-[y\ln(\hat y)+(1-y)\ln(1-\hat y)]
+$$
+
+$$
+L=-[1\ln(\hat y)+0\ln(1-\hat y)]
+=-\ln(\hat y)\approx0.434958
+$$
+
+자연로그 계산의 원리를 이해하기 위해 테일러 급수로도 근사할 수 있습니다. 여기서는 신경망 입력 x와 혼동하지 않도록 로그의 입력을 p로 표시합니다.
+
+$$
+\ln(p)=-\sum_{k=1}^{\infty}\frac{(1-p)^k}{k},\qquad 0<p<1
+$$
+
+p=0.647292를 대입하면 1−p=0.352708입니다.
+
+| 항 | 계산 | 근사값 |
+|---|---|---:|
+| 1 | 0.352708 | 0.352708 |
+| 2 | 0.352708² / 2 | 0.062201 |
+| 3 | 0.352708³ / 3 | 0.014626 |
+| 4 | 0.352708⁴ / 4 | 0.003869 |
+| 5 | 0.352708⁵ / 5 | 0.001092 |
+| 6 | 0.352708⁶ / 6 | 0.000321 |
+| 7 | 0.352708⁷ / 7 | 0.000097 |
+| 8 | 0.352708⁸ / 8 | 0.000030 |
+
+항을 계속 더하고 마이너스를 붙이면 약 −0.434958입니다. 표의 8개 항만 더한 값은 근사값이며, 최종값은 더 많은 항을 사용한 결과입니다. y=1이므로 두 번째 로그에는 0이 곱해져 손실에 영향을 주지 않습니다. 실제 코드는 직접 급수를 구현하지 않고 np.log를 사용합니다.
+
+**BCE 손실값: 0.434958 (소수점 4자리: 0.4350).** 중간 계산은 반올림하지 않은 값을 사용하고 표시만 반올림합니다.
 
 <a name="backprop"></a>
 ### 5.2 연쇄법칙을 적용한 역전파 수식 유도
@@ -451,62 +545,139 @@ $$
 
 **코드:** [역전파 계산 152–183행](notebooks/backprop_derivation.ipynb#L152-L183) · [6단계 Markdown 유도 234–289행](notebooks/backprop_derivation.ipynb#L234-L289)
 
-**수학적 원리:** $dy/dx=(dy/du)(du/dx)$. 신경망에서 W1의 변화는 z1→a1→z2→ŷ→L 순으로 전달되므로 각 단계의 미분을 곱합니다. 아래에서는 중간값을 충분한 정밀도로 사용한 뒤 최종 네 자리로 반올림합니다.
+연쇄법칙은 앞뒤로 연결된 함수들의 미분값을 이용해 전체 변화율을 계산하는 방법입니다. 순전파에서 얻은 값을 사용하여 손실부터 역순으로 계산합니다. 여기서 변화율은 시간이나 속도가 아니라 매개변수 변화에 대한 손실의 변화입니다.
 
-**손계산 준비:** [순전파와 BCE](#forward)에서 x=[1,0], a1≈[0.524979,0.574443], W2=[0.5,0.6], ŷ≈0.647292, y=1.
+#### 7-1 손실을 예측값으로 미분
 
-**1단계. 손실을 예측값으로 미분**
-
-$$
-\frac{\partial L}{\partial\hat y}=-\frac y{\hat y}+\frac{1-y}{1-\hat y}=-\frac1{0.647292}\approx-1.5449
-$$
-
-**2단계. 출력층 선형값으로 미분**
+BCE의 미분 공식에 실제 정답 y=1과 예측값을 대입합니다.
 
 $$
-\frac{\partial L}{\partial z_2}=\frac{\partial L}{\partial\hat y}\hat y(1-\hat y)=\hat y-y\approx-0.3527
+\frac{\partial L}{\partial\hat y}=-\frac{y}{\hat y}+\frac{1-y}{1-\hat y}
+\approx-\frac{1}{0.647292}+\frac{0}{0.352708}
+\approx-1.544899
 $$
 
-**3단계. 출력층 가중치 W2로 미분**
+#### 7-2 출력층 선형변환값 z2에 대한 손실의 기울기
+
+시그모이드 미분의 일반 공식과 출력층에 적용한 공식은 같은 계산 규칙입니다.
 
 $$
-\frac{\partial L}{\partial W_2}=\frac{\partial L}{\partial z_2}a_1\approx-0.352708[0.524979,0.574443]=[-0.1852,-0.2026]
+\sigma'(z)=\sigma(z)(1-\sigma(z)),\qquad
+\frac{\partial\hat y}{\partial z_2}=\hat y(1-\hat y)
 $$
 
-**4단계. 은닉층 활성화 a1로 미분**
-
 $$
-\frac{\partial L}{\partial a_1}=\frac{\partial L}{\partial z_2}W_2\approx-0.352708[0.5,0.6]=[-0.1764,-0.2116]
-$$
-
-**5단계. 은닉층 선형값 z1으로 미분**
-
-$$
-\frac{\partial L}{\partial z_1}=\frac{\partial L}{\partial a_1}\odot a_1(1-a_1)
+\frac{\partial\hat y}{\partial z_2}
+\approx0.647292\times(1-0.647292)
+=0.647292\times0.352708\approx0.228305
 $$
 
-첫 원소: −0.176354×0.524979×(1−0.524979)≈−0.0440.
-
-두 번째 원소: −0.211625×0.574443×(1−0.574443)≈−0.0517.
-
-**6단계. 첫 번째 층 가중치 W1로 미분**
+연쇄법칙으로 두 미분값을 곱합니다.
 
 $$
-\frac{\partial L}{\partial W_1}=\frac{\partial L}{\partial z_1}x^T
-=\begin{bmatrix}-0.0440\\-0.0517\end{bmatrix}
+\frac{\partial L}{\partial z_2}
+=\frac{\partial L}{\partial\hat y}\frac{\partial\hat y}{\partial z_2}
+=\hat y-y\approx-0.352708
+$$
+
+즉, 약 −1.544899 × 0.228305 = −0.352708입니다.
+
+#### 7-3 2차 가중치와 편향의 기울기
+
+$$
+\frac{\partial L}{\partial W_2}
+=\frac{\partial L}{\partial z_2}a_1^T
+\approx-0.352708[0.524979,0.574443]
+\approx[-0.185165,-0.202611]
+$$
+
+수학적으로 열벡터 a1을 행벡터로 표현할 때 전치 T를 사용합니다. 이 예제의 NumPy W2와 a1은 모두 1차원 배열 (2,)이므로 전치해도 Shape는 변하지 않습니다.
+
+편향 b2는 z2=W2a1+b2에서 그대로 더해지는 값입니다. b2가 0이든 다른 숫자든 b2 변화량만큼 z2가 변화하므로 편향에 대한 z2의 미분값은 수학적으로 1입니다.
+
+$$
+\frac{\partial z_2}{\partial b_2}=1,\qquad
+\frac{\partial L}{\partial b_2}
+=\frac{\partial L}{\partial z_2}\frac{\partial z_2}{\partial b_2}
+\approx-0.352708\times1=-0.352708
+$$
+
+초기 편향값은 설정값이고, 편향에 대한 선형변환의 미분값 1은 수학적 계산 결과입니다. 편향에 대한 손실의 기울기는 학습 단계마다 달라집니다.
+
+#### 7-4 1차 활성화값 a1에 대한 손실의 기울기
+
+$$
+\frac{\partial L}{\partial a_1}
+=W_2^T\frac{\partial L}{\partial z_2}
+\approx\begin{bmatrix}0.5\\0.6\end{bmatrix}(-0.352708)
+\approx\begin{bmatrix}-0.176354\\-0.211625\end{bmatrix}
+$$
+
+출력층 기울기를 각 2차 가중치에 곱해 은닉층으로 전달합니다.
+
+#### 7-5 1차 선형변환값 z1에 대한 손실의 기울기
+
+$$
+\frac{\partial L}{\partial z_1}
+=\frac{\partial L}{\partial a_1}\odot a_1\odot(1-a_1)
+$$
+
+순전파에서 구한 활성화값은 [0.524979,0.574443]입니다. 각각의 Sigmoid 미분값을 먼저 구합니다.
+
+$$
+0.524979(1-0.524979)\approx0.249376
+$$
+
+$$
+0.574443(1-0.574443)\approx0.244458
+$$
+
+7-4의 기울기와 같은 위치끼리 곱합니다(원소별 곱셈 ⊙).
+
+$$
+\frac{\partial L}{\partial z_1}
+\approx\begin{bmatrix}-0.176354\\-0.211625\end{bmatrix}
+\odot\begin{bmatrix}0.524979\\0.574443\end{bmatrix}
+\odot\begin{bmatrix}0.475021\\0.425557\end{bmatrix}
+$$
+
+$$
+\approx\begin{bmatrix}-0.176354\times0.249376\\-0.211625\times0.244458\end{bmatrix}
+\approx\begin{bmatrix}-0.043979\\-0.051734\end{bmatrix}
+$$
+
+#### 7-6 1차 가중치와 편향의 기울기
+
+$$
+\frac{\partial L}{\partial W_1}
+=\frac{\partial L}{\partial z_1}x^T
+\approx\begin{bmatrix}-0.043979\\-0.051734\end{bmatrix}
 \begin{bmatrix}1&0\end{bmatrix}
-=\begin{bmatrix}-0.0440&0\\-0.0517&0\end{bmatrix}
 $$
 
-여기서 ⊙는 같은 위치 원소끼리의 곱, 마지막 식은 외적(np.outer)입니다. x₂=0이므로 W1의 두 번째 열 기울기는 0입니다.
+$$
+\approx\begin{bmatrix}
+-0.043979\times1&-0.043979\times0\\
+-0.051734\times1&-0.051734\times0
+\end{bmatrix}
+=\begin{bmatrix}-0.043979&0\\-0.051734&0\end{bmatrix}
+$$
 
-앞쪽 가중치는 손실에 직접 연결되지 않으므로 연쇄법칙으로 중간 단계들의 변화율을 곱해 손실에 대한 기울기를 구합니다.
+이 연산은 외적(np.outer)입니다. 입력의 두 번째 성분이 0이므로 첫 번째 가중치 행렬의 두 번째 열 기울기는 0입니다.
 
-역전파는 기울기를 계산하는 단계이고, 실제 가중치를 바꾸는 것은 이후 최적화 단계입니다.
+각 1차 편향은 대응하는 선형변환 결과에 그대로 더해지므로 해당 성분의 미분값은 1이며, 다른 성분에 대한 미분값은 0입니다.
+
+$$
+\frac{\partial L}{\partial b_1}
+=\frac{\partial L}{\partial z_1}
+\approx\begin{bmatrix}-0.043979\\-0.051734\end{bmatrix}
+$$
+
+역전파의 최종 목적은 W1, W2, b1, b2에 대한 손실의 기울기를 얻는 것입니다. 가중치나 편향을 바꾸는 과정은 아직 수행하지 않았습니다.
 
 #### 개별 가중치에 대한 연쇄법칙
 
-은닉 노드 j, 입력 i에 대한 가중치 $W_{1,ji}$의 손실 기울기는
+은닉 노드 j, 입력 i에 대한 가중치의 손실 기울기는 다음과 같습니다.
 
 $$
 \frac{\partial L}{\partial W_{1,ji}}=
@@ -519,36 +690,97 @@ $$
 =(\hat y-y)W_{2,j}\,a_{1,j}(1-a_{1,j})x_i
 $$
 
-**예시:** W1의 첫 행 첫 열은 (0.647292−1)×0.5×0.524979×(1−0.524979)×1≈−0.0440입니다.
+예시: W1의 첫 행 첫 열은 (0.647292−1)×0.5×0.524979×(1−0.524979)×1≈−0.0440입니다.
 
 <a name="backprop-check"></a>
 ### 5.3 손계산 기대값과 NumPy 결과 비교
 
-**결과물:** [backprop_derivation.ipynb의 셀 6](notebooks/backprop_derivation.ipynb) — 6개 기울기 Final Validation: PASS.
+**기존 Notebook 검증:** [backprop_derivation.ipynb의 셀 6](notebooks/backprop_derivation.ipynb) — 미션에서 요구하는 6개 기울기 Final Validation: PASS.
 
 **코드:** [기울기 계산 152–200행](notebooks/backprop_derivation.ipynb#L152-L200) · [수치 비교 321–363행](notebooks/backprop_derivation.ipynb#L321-L363)
 
-| 기울기 | 손계산 기대값 | NumPy (4자리) | Shape | 검증 |
+**추가 검증:** 고정 예제의 순전파 결과 4개, 손실값 1개, 기존 6개 역전파 기울기, 편향 기울기 2개까지 총 13개 항목을 별도 NumPy 계산으로 비교했습니다. 기존 Notebook의 검증 항목을 변경한 것은 아닙니다.
+
+| 계산 대상 | 손계산 기대값 (4자리) | NumPy (4자리) | Shape | 검증 |
 |---|---|---|---|---|
-| ∂L/∂ŷ | -1.5449 | -1.5449 | 스칼라 | PASS |
-| ∂L/∂z2 | -0.3527 | -0.3527 | 스칼라 | PASS |
+| z1 | [0.1000,0.3000] | [0.1000,0.3000] | (2,) | PASS |
+| a1 | [0.5250,0.5744] | [0.5250,0.5744] | (2,) | PASS |
+| z2 | 0.6072 | 0.6072 | () | PASS |
+| ŷ | 0.6473 | 0.6473 | () | PASS |
+| L | 0.4350 | 0.4350 | () | PASS |
+| ∂L/∂ŷ | -1.5449 | -1.5449 | () | PASS |
+| ∂L/∂z2 | -0.3527 | -0.3527 | () | PASS |
 | ∂L/∂W2 | [-0.1852,-0.2026] | [-0.1852,-0.2026] | (2,) | PASS |
+| ∂L/∂b2 | -0.3527 | -0.3527 | () | PASS |
 | ∂L/∂a1 | [-0.1764,-0.2116] | [-0.1764,-0.2116] | (2,) | PASS |
 | ∂L/∂z1 | [-0.0440,-0.0517] | [-0.0440,-0.0517] | (2,) | PASS |
-| ∂L/∂W1 | [[-0.0440,0],[-0.0517,0]] | [[-0.0440,-0],[-0.0517,-0]] | (2,2) | PASS |
+| ∂L/∂W1 | [[-0.0440,0],[-0.0517,0]] | [[-0.0440,0],[-0.0517,0]] | (2,2) | PASS |
+| ∂L/∂b1 | [-0.0440,-0.0517] | [-0.0440,-0.0517] | (2,) | PASS |
 
-**구현 방식:** 각 기대값과 계산값을 소수점 4자리로 반올림한 뒤 배열의 모든 원소가 같은지 비교합니다.
+13개 항목 모두 소수점 넷째 자리까지 일치했습니다. -0.0과 0.0은 수치상 같습니다.
+
+#### 추가 검증 재현 코드
+
+다음 코드는 별도 Python 실행 환경 또는 Notebook 셀에서 실행하여 위 표를 다시 확인할 수 있습니다.
 
 ~~~python
-passed = np.array_equal(
-    np.round(expected, 4),
-    np.round(actual, 4)
-)
+import numpy as np
+
+x = np.array([1., 0.])
+W1 = np.array([[0.1, 0.2], [0.3, 0.4]])
+b1 = np.zeros(2)
+W2 = np.array([0.5, 0.6])
+b2, y = 0., 1.
+
+def sigmoid(z):
+    return 1 / (1 + np.exp(-z))
+
+# 순전파 및 손실
+z1 = W1 @ x + b1
+a1 = sigmoid(z1)
+z2 = W2 @ a1 + b2
+y_pred = sigmoid(z2)
+loss = -(y * np.log(y_pred) + (1-y) * np.log(1-y_pred))
+
+# 역전파
+d_y = -y / y_pred + (1-y) / (1-y_pred)
+d_z2 = d_y * y_pred * (1-y_pred)
+d_W2 = d_z2 * a1
+d_b2 = d_z2
+d_a1 = W2 * d_z2
+d_z1 = d_a1 * a1 * (1-a1)
+d_W1 = np.outer(d_z1, x)
+d_b1 = d_z1.copy()
+
+checks = [
+    ("z1", z1, [0.1000, 0.3000], (2,)),
+    ("a1", a1, [0.5250, 0.5744], (2,)),
+    ("z2", z2, 0.6072, ()),
+    ("y_pred", y_pred, 0.6473, ()),
+    ("loss", loss, 0.4350, ()),
+    ("d_y", d_y, -1.5449, ()),
+    ("d_z2", d_z2, -0.3527, ()),
+    ("d_W2", d_W2, [-0.1852, -0.2026], (2,)),
+    ("d_b2", d_b2, -0.3527, ()),
+    ("d_a1", d_a1, [-0.1764, -0.2116], (2,)),
+    ("d_z1", d_z1, [-0.0440, -0.0517], (2,)),
+    ("d_W1", d_W1, [[-0.0440, 0], [-0.0517, 0]], (2, 2)),
+    ("d_b1", d_b1, [-0.0440, -0.0517], (2,)),
+]
+
+for name, actual, expected, shape in checks:
+    passed = (
+        np.shape(actual) == shape
+        and np.array_equal(np.round(actual, 4), np.round(expected, 4))
+    )
+    print(name, np.round(actual, 4), np.shape(actual),
+          "PASS" if passed else "FAIL")
+    assert passed, name
+
+print("Final Validation: PASS (13/13)")
 ~~~
 
-여섯 기울기가 모두 네 자리까지 일치합니다.
-
-두 번째 은닉층 기울기는 주어진 고정값으로 계산할 때 -0.0517입니다. 이 값은 위 역전파 수식으로 직접 확인할 수 있습니다. -0.0과 0.0의 수치값은 같습니다.
+Notebook Markdown으로 수식을 기록한 것과 종이에 직접 손계산한 증빙은 구분합니다. 별도 추가 검증 결과는 현재 고정 예제에 해당하며 모든 입력에서의 기울기 정확성을 보장하는 것은 아닙니다.
 
 <a name="notebook"></a>
 ### 5.4 Notebook의 계산 및 검증 구조
@@ -893,7 +1125,7 @@ Windows PowerShell에서는 .venv\Scripts\Activate.ps1 로 가상환경을 활�
 | SVD | k=10,50,100 요청 비교 | 1개 Figure, 실제 k=10,50,64 |
 | 수치미분 | 절대오차 1e-4 이하 | PASS |
 | Gradient | 등고선과 수직 | 원점 제외 수직 관계 시각화 |
-| 역전파 | 고정 예제, 소수점 4자리 비교 | 6개 기울기 PASS |
+| 역전파 | 고정 예제, 소수점 4자리 비교 | Notebook 6개 기울기 PASS, README 추가 검증 13개 항목 PASS |
 | Vanilla GD | lr=0.1, 100회, 반경 1 이내 | PASS, 거리 약 1.44e-9 |
 | 학습률 | 수렴·진동·발산 비교 | lr=0.5 수렴, 1.0 진동, 1.2 발산 |
 | Momentum | 원형·타원형 함수 경로 비교 | 각각 한 Figure에 비교 |
