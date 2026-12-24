@@ -99,7 +99,7 @@ def plot_convergence():
 
     ax.plot(
         gd_path[:, 0], gd_path[:, 1],
-        "o--", markersize=3, label="Vanilla GD"
+        "o--", markersize=3, label="Vanilla GD", zorder=3
     )
 
     ax.plot(

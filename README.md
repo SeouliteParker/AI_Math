@@ -72,7 +72,7 @@ AI_Math/
 
 | 모듈 | 역할·책임 | 대표 코드 |
 |---|---|---|
-| linear_algebra.py | 행렬 계산, 면적·고유값 검증, 영상 압축 | [transform_points 16–18](src/linear_algebra.py#L16-L18), [power_iteration 119–148](src/linear_algebra.py#L119-L148) |
+| linear_algebra.py | 행렬 계산, 면적·고유값 검증, 영상 압축 | [transform_points 16–18](src/linear_algebra.py#L16-L18), [power_iteration 125–154](src/linear_algebra.py#L125-L154) |
 | calculus.py | 수치미분·Gradient 계산 및 시각화 | [numerical_derivative 10–12](src/calculus.py#L10-L12), [plot_gradient 41–81](src/calculus.py#L41-L81) |
 | optimizer.py | 가중치 또는 좌표 갱신, 알고리즘 성능 비교 | [run 30–37](src/optimizer.py#L30-L37), [VanillaGD 18–27](src/optimizer.py#L18-L27), [Momentum 53–72](src/optimizer.py#L53-L72) |
 | backprop_derivation.ipynb | 순전파·연쇄법칙 유도·검증 | [Markdown 및 검증 셀](notebooks/backprop_derivation.ipynb) |
@@ -80,7 +80,7 @@ AI_Math/
 
 **개념:** 관심사 분리(Separation of Concerns). 계산 함수와 그래프·검증 함수를 구분하면 수정과 테스트가 쉽습니다.
 
-**구현 예시:** 각 Python 파일의 실행 진입점은 [linear_algebra 213행](src/linear_algebra.py#L213), [calculus 84행](src/calculus.py#L84), [optimizer 302행](src/optimizer.py#L302)입니다.
+**구현 예시:** 각 Python 파일의 실행 진입점은 [linear_algebra 219행](src/linear_algebra.py#L219), [calculus 84행](src/calculus.py#L84), [optimizer 302행](src/optimizer.py#L302)입니다.
 
 ~~~python
 if __name__ == "__main__":
@@ -142,8 +142,8 @@ def numerical_derivative(f, x, h=1e-5):
 
 | 조치 | 실제 근거 |
 |---|---|
-| 난수 시드 | [Power Iteration 119–124행](src/linear_algebra.py#L119-L124), [SVD 샘플 168–181행](src/linear_algebra.py#L168-L181), 확률 Notebook 셀 2 |
-| 고정 샘플 데이터 | [64×64 합성 이미지](src/linear_algebra.py#L172-L183), [역전파 고정 입력·가중치](notebooks/backprop_derivation.ipynb?plain=1#L38-L72) |
+| 난수 시드 | [Power Iteration 125–130행](src/linear_algebra.py#L125-L130), [SVD 샘플 174–187행](src/linear_algebra.py#L174-L187), 확률 Notebook 셀 2 |
+| 고정 샘플 데이터 | [64×64 합성 이미지](src/linear_algebra.py#L178-L189), [역전파 고정 입력·가중치](notebooks/backprop_derivation.ipynb?plain=1#L38-L72) |
 | 고정 실험 설정 | [GD 초기점, 학습률, 반복 횟수](src/optimizer.py#L40-L50) |
 | 의존성 버전 | [requirements.txt](requirements.txt) |
 | 실행 방식 | 독립 실행 진입점과 Notebook Run All |
@@ -177,7 +177,7 @@ python -m pip install -r requirements.txt
 
 **실행:** python src/linear_algebra.py
 
-**코드:** [단위 원 생성·행렬 곱 10–18행](src/linear_algebra.py#L10-L18) · [변환 행렬 정의, 3개 그래프 생성 및 저장 21–81행](src/linear_algebra.py#L21-L81)
+**코드:** [단위 원 생성·행렬 곱 10–18행](src/linear_algebra.py#L10-L18) · [변환 행렬 정의, 3개 그래프 생성 및 저장 21–87행](src/linear_algebra.py#L21-L87)
 
 **수학적 원리:** 좌표 벡터 $v=(x,y)^T$에 변환 행렬 $A$를 곱하면 $v'=Av$입니다.
 
@@ -195,7 +195,7 @@ $$
 
 원본과 변환된 좌표를 각각 그려 하나의 Figure에 3개 그래프를 비교 출력했습니다.
 
-원을 회전하면 외형이 같아 두 선이 겹치는 것이 정상입니다. 코드의 plot은 PNG 저장 후 Figure를 닫으므로 터미널 실행 시 별도 그래프 창이 뜨지 않아도 정상입니다.
+원을 회전하면 외형이 같아 두 선이 겹치는 것이 정상입니다. 회전 여부는 점 (1,0)이 (0.7071,0.7071)로 이동한 표시로 확인합니다. 코드의 plot은 PNG 저장 후 Figure를 닫으므로 터미널 실행 시 별도 그래프 창이 뜨지 않아도 정상입니다.
 
 <a name="area"></a>
 ### 3.2 행렬식과 면적 변화율
@@ -208,7 +208,7 @@ $$
 | 스케일링 | 1.000000 | 1.000000 | 0.000000% | PASS |
 | 전단 | 1.000000 | 1.000000 | 0.000000% | PASS |
 
-**코드:** [신발끈 공식과 면적비 검증 84–116행](src/linear_algebra.py#L84-L116) · [세 행렬 검증 실행 213–235행](src/linear_algebra.py#L213-L235)
+**코드:** [신발끈 공식과 면적비 검증 90–122행](src/linear_algebra.py#L90-L122) · [세 행렬 검증 실행 219–241행](src/linear_algebra.py#L219-L241)
 
 **수학적 원리:**
 
@@ -230,7 +230,7 @@ $$
 <a name="area-principle"></a>
 #### 다각형 면적 계산 원리
 
-**코드:** [신발끈 공식 84–92행](src/linear_algebra.py#L84-L92) · [실제·이론 면적비 비교 95–116행](src/linear_algebra.py#L95-L116)
+**코드:** [신발끈 공식 90–98행](src/linear_algebra.py#L90-L98) · [실제·이론 면적비 비교 101–122행](src/linear_algebra.py#L101-L122)
 
 **수학적 원리:**
 
@@ -260,7 +260,7 @@ $$
 | 반복 횟수 | 21 |
 | 오차 | 0.000000% (출력 자릿수), PASS |
 
-**코드:** [Power Iteration 구현 119–148행](src/linear_algebra.py#L119-L148) · [검증 행렬·np.linalg.eig·오차 238–259행](src/linear_algebra.py#L238-L259)
+**코드:** [Power Iteration 구현 125–154행](src/linear_algebra.py#L125-L154) · [검증 행렬·np.linalg.eig·오차 244–265행](src/linear_algebra.py#L244-L265)
 
 **수학적 원리:**
 
@@ -281,7 +281,7 @@ NumPy와의 고유값 오차가 표시상 0%로 기준 5% 이내입니다. 벡�
 <a name="eigen-convergence"></a>
 #### 대칭행렬과 반복 수렴 조건
 
-**코드:** [power_iteration 119–148행](src/linear_algebra.py#L119-L148) · [검증 행렬 및 NumPy 비교 240–259행](src/linear_algebra.py#L240-L259)
+**코드:** [power_iteration 125–154행](src/linear_algebra.py#L125-L154) · [검증 행렬 및 NumPy 비교 246–265행](src/linear_algebra.py#L246-L265)
 
 **수학적 원리:** 대칭행렬은 $A=A^T$이며 실수 고유값과 서로 직교하는 고유벡터를 갖도록 선택할 수 있습니다.
 
@@ -320,7 +320,7 @@ tol=1e-6: 연속 벡터 차이 및 고유값 변화가 모두 이 값보다 작�
 
 **실행:** python src/linear_algebra.py
 
-**코드:** [특이값 분해·상위 k개 복원 151–165행](src/linear_algebra.py#L151-L165) · [64×64 샘플 생성, Figure, MSE 168–211행](src/linear_algebra.py#L168-L211)
+**코드:** [특이값 분해·상위 k개 복원 157–171행](src/linear_algebra.py#L157-L171) · [64×64 샘플 생성, Figure, MSE 174–217행](src/linear_algebra.py#L174-L217)
 
 **수학적 원리:**
 
