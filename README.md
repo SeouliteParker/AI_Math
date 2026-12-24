@@ -74,13 +74,13 @@ AI_Math/
 |---|---|---|
 | linear_algebra.py | 행렬 계산, 면적·고유값 검증, 영상 압축 | [transform_points 16–18](src/linear_algebra.py#L16-L18), [power_iteration 119–148](src/linear_algebra.py#L119-L148) |
 | calculus.py | 수치미분·Gradient 계산 및 시각화 | [numerical_derivative 10–12](src/calculus.py#L10-L12), [plot_gradient 41–81](src/calculus.py#L41-L81) |
-| optimizer.py | 가중치 또는 좌표 갱신, 알고리즘 성능 비교 | [VanillaGD 18–27](src/optimizer.py#L18-L27), [Momentum 49–68](src/optimizer.py#L49-L68) |
+| optimizer.py | 가중치 또는 좌표 갱신, 알고리즘 성능 비교 | [run 30–37](src/optimizer.py#L30-L37), [VanillaGD 18–27](src/optimizer.py#L18-L27), [Momentum 53–72](src/optimizer.py#L53-L72) |
 | backprop_derivation.ipynb | 순전파·연쇄법칙 유도·검증 | [Markdown 및 검증 셀](notebooks/backprop_derivation.ipynb) |
 | probability_loss.ipynb | 확률분포, Softmax, 손실의 확률적 근거 | [확률 및 MLE Notebook](notebooks/probability_loss.ipynb) |
 
 **개념:** 관심사 분리(Separation of Concerns). 계산 함수와 그래프·검증 함수를 구분하면 수정과 테스트가 쉽습니다.
 
-**구현 예시:** 각 Python 파일의 실행 진입점은 [linear_algebra 213행](src/linear_algebra.py#L213), [calculus 84행](src/calculus.py#L84), [optimizer 368행](src/optimizer.py#L368)입니다.
+**구현 예시:** 각 Python 파일의 실행 진입점은 [linear_algebra 213행](src/linear_algebra.py#L213), [calculus 84행](src/calculus.py#L84), [optimizer 302행](src/optimizer.py#L302)입니다.
 
 ~~~python
 if __name__ == "__main__":
@@ -127,7 +127,7 @@ def numerical_derivative(f, x, h=1e-5):
 
 공식의 분자와 분모를 코드에 그대로 대응시켰습니다.
 
-**사례 3: 타원형 Gradient** — [optimizer.py 200–207행](src/optimizer.py#L200-L207). Docstring에 함수식을 기록하고 $2x,20y$를 반환합니다.
+**사례 3: 타원형 Gradient** — [optimizer.py 166–173행](src/optimizer.py#L166-L173). Docstring에 함수식을 기록하고 $2x,20y$를 반환합니다.
 
 **사례 4: MLE 유도** — [probability_loss.ipynb 214–281행](notebooks/probability_loss.ipynb#L214-L281). Markdown의 LaTeX 수식으로 정규분포 가정부터 로그우도, MSE의 등가성까지 설명합니다.
 
@@ -143,8 +143,8 @@ def numerical_derivative(f, x, h=1e-5):
 | 조치 | 실제 근거 |
 |---|---|
 | 난수 시드 | [Power Iteration 119–124행](src/linear_algebra.py#L119-L124), [SVD 샘플 168–181행](src/linear_algebra.py#L168-L181), 확률 Notebook 셀 2 |
-| 고정 샘플 데이터 | [64×64 합성 이미지](src/linear_algebra.py#L172-L183), [역전파 고정 입력·가중치](notebooks/backprop_derivation.ipynb#L32-L72) |
-| 고정 실험 설정 | [GD 초기점, 학습률, 반복 횟수](src/optimizer.py#L30-L46) |
+| 고정 샘플 데이터 | [64×64 합성 이미지](src/linear_algebra.py#L172-L183), [역전파 고정 입력·가중치](notebooks/backprop_derivation.ipynb?plain=1#L38-L72) |
+| 고정 실험 설정 | [GD 초기점, 학습률, 반복 횟수](src/optimizer.py#L40-L50) |
 | 의존성 버전 | [requirements.txt](requirements.txt) |
 | 실행 방식 | 독립 실행 진입점과 Notebook Run All |
 | 결과 저장 | outputs/ PNG, Notebook 출력, 터미널 PASS |
@@ -407,7 +407,7 @@ $$
 
 **결과물:** [notebooks/backprop_derivation.ipynb](notebooks/backprop_derivation.ipynb) — 셀 2·3은 순전파 및 손실, 셀 5는 수식 유도입니다.
 
-**코드:** [순전파 32–72행](notebooks/backprop_derivation.ipynb#L32-L72) · [BCE 90–120행](notebooks/backprop_derivation.ipynb#L90-L120) · [수식 유도 207–297행](notebooks/backprop_derivation.ipynb#L207-L297)
+**코드:** [순전파 38–72행](notebooks/backprop_derivation.ipynb?plain=1#L38-L72) · [BCE 97–115행](notebooks/backprop_derivation.ipynb?plain=1#L97-L115) · [수식 유도 209–300행](notebooks/backprop_derivation.ipynb?plain=1#L209-L300)
 
 #### 초기 설정값과 Shape
 
@@ -543,7 +543,7 @@ p=0.647292를 대입하면 1−p=0.352708입니다.
 
 **결과물:** [backprop_derivation.ipynb](notebooks/backprop_derivation.ipynb) 셀 4·5·6 및 [역전파 검증](#backprop-check).
 
-**코드:** [역전파 계산 152–183행](notebooks/backprop_derivation.ipynb#L152-L183) · [6단계 Markdown 유도 234–289행](notebooks/backprop_derivation.ipynb#L234-L289)
+**코드:** [역전파 계산 154–184행](notebooks/backprop_derivation.ipynb?plain=1#L154-L184) · [6단계 Markdown 유도 236–292행](notebooks/backprop_derivation.ipynb?plain=1#L236-L292)
 
 연쇄법칙은 앞뒤로 연결된 함수들의 미분값을 이용해 전체 변화율을 계산하는 방법입니다. 순전파에서 얻은 값을 사용하여 손실부터 역순으로 계산합니다. 여기서 변화율은 시간이나 속도가 아니라 매개변수 변화에 대한 손실의 변화입니다.
 
@@ -697,7 +697,7 @@ $$
 
 **기존 Notebook 검증:** [backprop_derivation.ipynb의 셀 6](notebooks/backprop_derivation.ipynb) — 미션에서 요구하는 6개 기울기 Final Validation: PASS.
 
-**코드:** [기울기 계산 152–200행](notebooks/backprop_derivation.ipynb#L152-L200) · [수치 비교 321–363행](notebooks/backprop_derivation.ipynb#L321-L363)
+**코드:** [기울기 계산 154–203행](notebooks/backprop_derivation.ipynb?plain=1#L154-L203) · [수치 비교 330–373행](notebooks/backprop_derivation.ipynb?plain=1#L330-L373)
 
 **추가 검증:** 고정 예제의 순전파 결과 4개, 손실값 1개, 기존 6개 역전파 기울기, 편향 기울기 2개까지 총 13개 항목을 별도 NumPy 계산으로 비교했습니다. 기존 Notebook의 검증 항목을 변경한 것은 아닙니다.
 
@@ -790,11 +790,11 @@ Notebook Markdown으로 수식을 기록한 것과 종이에 직접 손계산한
 | 셀 | 유형 | 역할 및 근거 |
 |---|---|---|
 | 1 | Markdown | 제목 |
-| 2 | Code | [고정 입력과 순전파](notebooks/backprop_derivation.ipynb#L32-L72) |
-| 3 | Code | [BCE 손실 계산](notebooks/backprop_derivation.ipynb#L90-L120) |
-| 4 | Code | [6개 기울기 계산, Shape 확인](notebooks/backprop_derivation.ipynb#L152-L200) |
-| 5 | Markdown | [수식 유도 및 손계산 기대값](notebooks/backprop_derivation.ipynb#L207-L297) |
-| 6 | Code | [기대값과 실제값 비교](notebooks/backprop_derivation.ipynb#L321-L363) |
+| 2 | Code | [고정 입력과 순전파](notebooks/backprop_derivation.ipynb?plain=1#L38-L72) |
+| 3 | Code | [BCE 손실 계산](notebooks/backprop_derivation.ipynb?plain=1#L97-L115) |
+| 4 | Code | [6개 기울기 계산, Shape 확인](notebooks/backprop_derivation.ipynb?plain=1#L154-L203) |
+| 5 | Markdown | [수식 유도 및 손계산 기대값](notebooks/backprop_derivation.ipynb?plain=1#L209-L300) |
+| 6 | Code | [기대값과 실제값 비교](notebooks/backprop_derivation.ipynb?plain=1#L330-L373) |
 
 **기본 개념 및 예시:** Markdown은 수식과 계산 근거를 읽는 영역이고, Code는 계산을 실제 실행하는 영역입니다. 셀 5에 기록한 ∂L/∂z1=[−0.0440,−0.0517]을 셀 6의 hand_calculated에 정의하고 numpy_results와 비교합니다.
 
@@ -824,7 +824,7 @@ np.array_equal(np.round(expected, 4), np.round(actual, 4))
 | 최종 Loss | 약 2.075e-18 |
 | 검증 | PASS (코드는 더 엄격한 반경 0.1 미만) |
 
-**코드:** [목적함수 및 VanillaGD 8–27행](src/optimizer.py#L8-L27) · [100회 실행·검증 30–46행](src/optimizer.py#L30-L46)
+**코드:** [목적함수 및 VanillaGD 8–27행](src/optimizer.py#L8-L27) · [100회 실행·검증 40–50행](src/optimizer.py#L40-L50)
 
 **수학적 원리:**
 
@@ -849,7 +849,7 @@ np.linalg.norm(x)는 두 좌표 제곱합의 제곱근을 구합니다. 반복 �
 
 **실행:** python src/optimizer.py
 
-**코드:** [학습률별 15회 Loss 실험 158–197행](src/optimizer.py#L158-L197) · [8회 이동 경로 비교 303–366행](src/optimizer.py#L303-L366)
+**코드:** [학습률별 15회 Loss 실험 130–163행](src/optimizer.py#L130-L163) · [8회 이동 경로 비교 244–299행](src/optimizer.py#L244-L299)
 
 **수학적 원리:** 원형 함수에서 $x_{t+1}=(1-2\eta)x_t$, y에도 같은 배율이 적용됩니다.
 
@@ -877,7 +877,7 @@ lr=0.5 이상인 실험 중 lr=1.2에서 발산을 확인했습니다.
 
 **실행:** python src/optimizer.py
 
-**코드:** [Momentum 클래스 49–68행](src/optimizer.py#L49-L68) · [100회 비교 71–92행](src/optimizer.py#L71-L92) · [경로 저장·그래프 95–155행](src/optimizer.py#L95-L155)
+**코드:** [Momentum 클래스 53–72행](src/optimizer.py#L53-L72) · [100회 비교 75–84행](src/optimizer.py#L75-L84) · [경로 저장·그래프 87–127행](src/optimizer.py#L87-L127)
 
 **수학적 원리:**
 
@@ -908,7 +908,7 @@ $$
 
 **실행:** python src/optimizer.py
 
-**코드:** [목적함수·Gradient 200–207행](src/optimizer.py#L200-L207) · [두 경로 및 최종 Loss 비교 210–270행](src/optimizer.py#L210-L270)
+**코드:** [목적함수·Gradient 166–173행](src/optimizer.py#L166-L173) · [두 경로 및 최종 Loss 비교 176–221행](src/optimizer.py#L176-L221)
 
 **수학적 원리:** $f(x,y)=x^2+10y^2,\ \nabla f=(2x,20y)$.
 
@@ -926,7 +926,7 @@ $$
 <a name="momentum-experiment"></a>
 #### 학습률별 최종 손실 비교
 
-**코드:** [Momentum 49–68행](src/optimizer.py#L49-L68) · [타원형 실험 200–270행](src/optimizer.py#L200-L270) · [학습률별 추가 실험 273–300행](src/optimizer.py#L273-L300)
+**코드:** [Momentum 53–72행](src/optimizer.py#L53-L72) · [타원형 실험 166–221행](src/optimizer.py#L166-L221) · [학습률별 추가 실험 224–241행](src/optimizer.py#L224-L241)
 
 **수학적 원리:** $v_{t+1}=0.9v_t+\eta\nabla f(w_t),\quad w_{t+1}=w_t-v_{t+1}$.
 
@@ -1079,7 +1079,7 @@ $$
 =-\frac1n\sum_i[y_i\log\hat y_i+(1-y_i)\log(1-\hat y_i)]=\mathrm{BCE}
 $$
 
-예: 정답 y=1, 예측 0.647292일 때 음의 로그우도=−log(0.647292)=0.434958로 순전파와 BCE의 BCE와 같습니다.
+예: 정답 y=1, 예측 0.647292일 때 음의 로그우도=−log(0.647292)=0.434958로 순전파에서 구한 BCE와 같습니다.
 
 **범주형 분포 → Categorical Cross-Entropy**
 
@@ -1139,6 +1139,6 @@ Windows PowerShell에서는 .venv\Scripts\Activate.ps1 로 가상환경을 활�
 - 원형 목적함수의 Vanilla GD에서 lr=0.5는 한 번에 원점에 도달하며 lr>1에서 발산합니다.
 - 역전파의 수식 및 기대값은 Notebook Markdown에 기록되어 있습니다. 종이에 직접 작성한 증빙은 별도로 준비해야 합니다.
 - Momentum의 우위는 함수 및 학습률에 따라 달라집니다. 최종 손실비와 수렴 시간비는 동일하지 않습니다.
-- 표시된 수치는 기존 저장 결과 및 동일 소스의 앞선 실행 검증값을 사용했으며 반올림을 포함합니다.
+- 표시된 수치는 반올림한 값입니다.
 
 Adam, Newton Method, Entropy·KL-Divergence·Cross-Entropy의 별도 구현은 추가 학습 범위입니다. BCE 계산과 Cross-Entropy의 수식 유도는 현재 구현에 포함되어 있습니다.
