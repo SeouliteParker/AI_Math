@@ -27,15 +27,19 @@ class VanillaGD:
         return x - self.lr * grad
 
 
+def run(optimizer, grad_fn, start, steps=100):
+    """Run an optimizer and return every visited point."""
+    x = np.array(start, dtype=float)
+    path = [x]
+    for _ in range(steps):
+        x = optimizer.step(x, grad_fn(x))
+        path.append(x)
+    return np.array(path)
+
+
 def run_optimization():
     """Run and validate gradient descent convergence."""
-    x = np.array([5.0, 5.0])
-
-    optimizer = VanillaGD(lr=0.1)
-
-    for _ in range(100):
-        grad = gradient(x)
-        x = optimizer.step(x, grad)
+    x = run(VanillaGD(lr=0.1), gradient, [5, 5])[-1]
 
     distance = np.linalg.norm(x)
 
@@ -70,20 +74,8 @@ class Momentum:
 
 def compare_optimizers():
     """Compare Vanilla GD and Momentum convergence."""
-    initial = np.array([5.0, 5.0])
-
-    gd = VanillaGD(lr=0.1)
-    momentum = Momentum(lr=0.1, beta=0.9)
-
-    x_gd = initial.copy()
-    x_momentum = initial.copy()
-
-    for _ in range(100):
-        x_gd = gd.step(x_gd, gradient(x_gd))
-        x_momentum = momentum.step(
-            x_momentum,
-            gradient(x_momentum)
-        )
+    x_gd = run(VanillaGD(lr=0.1), gradient, [5, 5])[-1]
+    x_momentum = run(Momentum(lr=0.1, beta=0.9), gradient, [5, 5])[-1]
 
     print("\nOptimizer Comparison")
     print("Vanilla GD:", x_gd)
@@ -94,28 +86,8 @@ def compare_optimizers():
 
 def plot_convergence():
     """Compare Vanilla GD and Momentum paths on a contour plot."""
-    initial = np.array([5.0, 5.0])
-
-    gd = VanillaGD(lr=0.1)
-    momentum = Momentum(lr=0.1, beta=0.9)
-
-    x_gd = initial.copy()
-    x_momentum = initial.copy()
-
-    gd_path = [x_gd.copy()]
-    momentum_path = [x_momentum.copy()]
-
-    for _ in range(100):
-        x_gd = gd.step(x_gd, gradient(x_gd))
-        x_momentum = momentum.step(
-            x_momentum, gradient(x_momentum)
-        )
-
-        gd_path.append(x_gd.copy())
-        momentum_path.append(x_momentum.copy())
-
-    gd_path = np.array(gd_path)
-    momentum_path = np.array(momentum_path)
+    gd_path = run(VanillaGD(lr=0.1), gradient, [5, 5])
+    momentum_path = run(Momentum(lr=0.1, beta=0.9), gradient, [5, 5])
 
     grid = np.linspace(-6, 6, 150)
     X, Y = np.meshgrid(grid, grid)
@@ -163,14 +135,8 @@ def plot_learning_rate_experiment():
     fig, ax = plt.subplots(figsize=(9, 6))
 
     for lr in learning_rates:
-        optimizer = VanillaGD(lr=lr)
-        x = initial.copy()
-
-        losses = [objective(x)]
-
-        for _ in range(15):
-            x = optimizer.step(x, gradient(x))
-            losses.append(objective(x))
+        path = run(VanillaGD(lr=lr), gradient, initial, steps=15)
+        losses = [objective(x) for x in path]
 
         ax.semilogy(
             range(len(losses)),
@@ -211,26 +177,11 @@ def plot_elliptical_comparison():
     """Compare optimizer paths on an elliptical objective."""
     initial = np.array([5.0, 5.0])
 
-    gd = VanillaGD(lr=0.01)
-    momentum = Momentum(lr=0.01, beta=0.9)
-
-    x_gd = initial.copy()
-    x_momentum = initial.copy()
-
-    gd_path = [x_gd.copy()]
-    momentum_path = [x_momentum.copy()]
-
-    for _ in range(100):
-        x_gd = gd.step(x_gd, elliptical_gradient(x_gd))
-        x_momentum = momentum.step(
-            x_momentum, elliptical_gradient(x_momentum)
-        )
-
-        gd_path.append(x_gd.copy())
-        momentum_path.append(x_momentum.copy())
-
-    gd_path = np.array(gd_path)
-    momentum_path = np.array(momentum_path)
+    gd_path = run(VanillaGD(lr=0.01), elliptical_gradient, initial)
+    momentum_path = run(
+        Momentum(lr=0.01, beta=0.9), elliptical_gradient, initial
+    )
+    x_gd, x_momentum = gd_path[-1], momentum_path[-1]
 
     grid = np.linspace(-6, 6, 150)
     X, Y = np.meshgrid(grid, grid)
@@ -275,20 +226,10 @@ def test_momentum_advantage():
     print("\nMomentum Advantage Experiment")
 
     for lr in [0.005, 0.01, 0.02, 0.04]:
-        gd = VanillaGD(lr=lr)
-        momentum = Momentum(lr=lr, beta=0.9)
-
-        x_gd = np.array([5.0, 5.0])
-        x_momentum = np.array([5.0, 5.0])
-
-        for _ in range(100):
-            x_gd = gd.step(
-                x_gd, elliptical_gradient(x_gd)
-            )
-            x_momentum = momentum.step(
-                x_momentum,
-                elliptical_gradient(x_momentum)
-            )
+        x_gd = run(VanillaGD(lr=lr), elliptical_gradient, [5, 5])[-1]
+        x_momentum = run(
+            Momentum(lr=lr, beta=0.9), elliptical_gradient, [5, 5]
+        )[-1]
 
         gd_loss = elliptical_objective(x_gd)
         momentum_loss = elliptical_objective(x_momentum)
@@ -313,15 +254,8 @@ def plot_divergence_paths():
     Z = X**2 + Y**2
 
     for ax, lr in zip(axes, learning_rates):
-        optimizer = VanillaGD(lr=lr)
-        x = initial.copy()
-        path = [x.copy()]
-
-        for _ in range(steps):
-            x = optimizer.step(x, gradient(x))
-            path.append(x.copy())
-
-        path = np.array(path)
+        path = run(VanillaGD(lr=lr), gradient, initial, steps=steps)
+        x = path[-1]
 
         ax.contour(X, Y, Z, levels=15, cmap="viridis")
         ax.plot(
