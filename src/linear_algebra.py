@@ -61,6 +61,12 @@ def plot_transformations():
             label="Transformed"
         )
 
+        if title.startswith("Rotation"):
+            # A circle looks unchanged after rotation, so mark one point.
+            start = np.array([1.0, 0.0])
+            ax.scatter(*start, s=60, label="(1, 0) before")
+            ax.scatter(*(matrix @ start), s=60, label="(1, 0) after")
+
         ax.set_title(title)
         ax.set_aspect("equal", adjustable="box")
         ax.grid(True)
